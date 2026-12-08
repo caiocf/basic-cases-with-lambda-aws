@@ -1,28 +1,29 @@
-# lambda-with-api-gateway
+# Lambda Java com API Gateway no LocalStack
 
-This project contains source code and supporting files for a serverless application that you can deploy with the SAM CLI. It includes the following files and folders.
+Montei este lab para testar dois caminhos de execução da mesma função Java. Primeiro, a invocação direta pela AWS CLI. Depois, o fluxo HTTP com uma API do API Gateway provisionada via Terraform. Os dois guias usam o [LocalStack](https://localstack.cloud/) como ambiente de laboratório.
 
-- HelloWorldFunction/src/main - Code for the application's Lambda function.
-- events - Invocation events that you can use to invoke the function.
-- HelloWorldFunction/src/test - Unit tests for the application code. 
+## Como executar
 
+| Caminho | O que você vai fazer |
+| --- | --- |
+| [AWS CLI](Running_With_LocalStack_Manual.md) | Compile o JAR, registre a função e valide a invocação direta da Lambda. |
+| [Terraform](Running_With_LocalStack_Terraform.md) | Provisione os recursos descritos em [terraform_stack](terraform_stack/) e teste a rota HTTP. |
 
-The application uses several AWS resources, including Lambda functions and an API Gateway API. These resources are defined in the `template.yaml` file in this project. You can update the template to add AWS resources through the same deployment process that updates your application code.
+Após o deploy via Terraform, execute a partir desta pasta para usar o endereço gerado no seu ambiente:
 
-This document was created to guide the use of AWS LocalStack. [LocalStack](https://localstack.cloud/) is a tool that emulates the execution of various AWS services locally.
+```sh
+API_URL="$(terraform -chdir=terraform_stack output -raw base_url_localstack)"
+curl -fsS "$API_URL"
+```
 
-There are two ways to set up your application with AWS LocalStack:
+Uma chamada bem-sucedida retorna um JSON com a mensagem `hello world` e o campo `location`. A função consulta um serviço externo para preencher esse campo, então o ambiente que executa a Lambda precisa ter saída para a internet.
 
-1. Compiling and creating resources manually through the command line interface (CLI) and localstack.
+## Arquivos do lab
 
-   More details [Running_With_LocalStack_Manual](Running_With_LocalStack_Manual.md)
+- [HelloWorldFunction](HelloWorldFunction/) contém a função Java e seus testes.
+- [events](events/) contém um evento de exemplo.
+- [terraform_stack](terraform_stack/) contém os arquivos Terraform da stack.
 
+## Topologia
 
-2. Using the Terraform tool to automate resource creation (recommended option).
-
-   More details [Running_With_LocalStack_Terraform](Running_With_LocalStack_Terraform.md)
-
-
-## Topology:
-
-![ topology app all  resources AWS](diagram-basic-cases-lambda.png)
+![Topologia do laboratório com Lambda e API Gateway](diagram-basic-cases-lambda.png)
